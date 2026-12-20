@@ -4,7 +4,7 @@
 
 ![Sunset with a lit pagoda, glass forecast card, translucent Noctalia bar and floating dock](assets/screenshots/sunset.png)
 
-**[Gallery](#gallery) · [Requirements](#requirements) · [Manual setup](#manual-setup) · [Location](#set-your-location) · [Tuning](#customization) · [Rollback](#rollback)**
+**[Quick install](#quick-install-interactive) · [Gallery](#gallery) · [Requirements](#requirements) · [Manual setup](#manual-setup) · [Location](#set-your-location) · [Tuning](#customization) · [Rollback](#rollback)**
 
 Komorebi is a visual layer for **Lua Hyprland and Noctalia 5**. Bring your own bindings, input settings, monitors and wallpaper. The reference laptop has an **i5-8250U, Intel UHD 620 and 7.6 GiB of RAM**.
 
@@ -13,6 +13,36 @@ Komorebi is a visual layer for **Lua Hyprland and Noctalia 5**. Bring your own b
 - **Noctalia throughout.** A translucent top bar, floating pill dock, matching launcher and notifications share the plum, peach and gold palette.
 - **Ink Bloom dashboard.** Weather, system details, media, CPU, RAM, disk and notification counts surround a stacked clock. The login box has Caps Lock and keyboard layout indicators over a pre-blurred scene.
 - **Two idle stages.** One color ASCII snapshot at three minutes, then Noctalia’s session lock at five. Move the pointer or press a key to dismiss the snapshot. Once locked, authenticate normally.
+
+## Quick Install (Interactive)
+
+For Arch or CachyOS with Lua Hyprland, Noctalia 5 and Git. Run as your desktop user in Bash.
+
+```bash
+git clone https://github.com/mohamedamine-dev/komorebi-hyprland.git && cd komorebi-hyprland && ./install.sh
+```
+
+Prefer to inspect first? Clone the repository, enter its directory, then run `./install.sh --dry-run`. This lists dependencies, conflicts and possible targets without prompting, writing files or starting services. Review [install.sh](install.sh), the [setup helper](tools/installer.py) and [rollback](tools/rollback) before proceeding.
+
+1. **Check prerequisites.** The installer prints missing Arch packages and exits. It never runs sudo or installs packages. After resolving dependencies, rerun `./install.sh` from the clone. Use the default XDG paths. Symlinked destinations and running Komorebi units block replacement.
+2. **Choose your settings.** Supply a city, decimal coordinates and [IANA timezone](#set-your-location), or keep an existing location file. Provide a local [wallpaper](assets/wallpaper/README.md) of at least 1920×1080 for best results. Press Enter to skip artwork. The installer detects a single active output or asks for the dashboard connector.
+3. **Review before writing.** Confirmation defaults to no. The installer backs up selected files under `~/.local/state/komorebi-backups/<timestamp>/` and prints an executable rollback command twice. It stages compilation and asset generation before applying files. Existing plugin IDs are retained. Check saved Noctalia overrides if the theme does not appear.
+4. **Choose services.** On a healthy single-output session with artwork, desktop and idle activation are separate opt-ins. Test native unlock before opting into idle. Active competing idle daemons block idle setup. The veil runs only on demand after a snapshot. It has no standalone enable step.
+5. **Add this one line** to your existing `~/.config/hypr/hyprland.lua` if absent. The installer leaves the main file and all input and monitor settings alone.
+
+```lua
+require("config.komorebi")
+```
+
+If you skipped the wallpaper, generate just the local artwork later from the clone. This creates a separate backup. Substitute your actual image path.
+
+```bash
+./install.sh --assets "$HOME/Pictures/pagoda-sunset.jpg"
+```
+
+Continue with [Start and verify](#start-and-verify), skipping service commands you declined or already ran. The remaining manual installation steps are an alternative to the installer.
+
+**Undo an interactive install** by running the exact rollback path printed during setup. Undo multiple runs newest first. Rollback disables units enabled by that run, restores journaled files and keeps displaced versions in the backup’s `removed/` folder. It can restore saved Noctalia settings when setup activated the desktop. Remove only the Lua import you added, then reload your shell. Use the [manual rollback](#rollback) only for a manual installation.
 
 ## Gallery
 
@@ -48,7 +78,7 @@ Tested on CachyOS with Lua Hyprland 0.57.2 and Noctalia 5.8.0 (native TOML, plug
 
 ## Manual setup
 
-There is **no blind `install.sh`**. Review the files and run each step in Bash from the repository root. Stop on errors. These instructions assume the default XDG directories. Keep an existing working Hyprland and Noctalia session, including its lock-before-suspend policy.
+Skip these manual steps if you used the interactive installer. Review the files and run each step in Bash from the repository root. Stop on errors. These instructions assume the default XDG directories. Keep an existing working Hyprland and Noctalia session, including its lock-before-suspend policy.
 
 ### 1. Back up first
 
@@ -182,7 +212,7 @@ Rain, fog and cloud effects follow the current weather code. Each scene selects 
 
 ## Start and verify
 
-Run these after the wallpaper and location are ready, from a terminal inside Hyprland. Noctalia must already be running. If the systemd environment check above was empty, import the current session variables with `systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE` first.
+Run these after the wallpaper and location are ready, from a terminal inside Hyprland. Only run the enable commands for services you want. Noctalia must already be running. If the systemd environment check above was empty, import the current session variables with `systemctl --user import-environment WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE` first.
 
 ```bash
 noctalia config validate ~/.config/noctalia/komorebi.toml
@@ -260,6 +290,10 @@ hyprctl configerrors
 ```
 
 Select your previous wallpaper in Noctalia if needed. Re-enable any idle service you paused. For a manually merged install, compare against the archive and restore only the settings you changed.
+
+## Test the installer in isolation
+
+With the build dependencies and Bubblewrap installed, run [`./tests/install.sh`](tests/install.sh). It uses an offline temporary home, a read-only checkout and a stand-in for hypridle. It checks dry run, cancellation, input validation, rendering and rollback without connecting to the desktop session.
 
 ## Credits and license
 

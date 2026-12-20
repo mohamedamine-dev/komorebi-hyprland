@@ -1,0 +1,56 @@
+#!/usr/bin/python -I
+"""Restore only journaled targets. Keep displaced files for manual recovery."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+os.umask(0o077)
+backup = Path(__file__).resolve().parent
+home = Path.home().resolve()
+plan = json.loads((backup / 'plan.json').read_text())
+if os.geteuid() == 0 or str(home) != plan['home']:
+    sys.exit('Run rollback as the original desktop user.')
+if (backup / 'restored').exists():
+    sys.exit('Already restored.')
+if not (backup / 'applied').exists():
+    sys.exit('No files were applied.')
+
+paths = (backup / 'applied').read_text().splitlines()
+units = [name for name in ('komorebi-idle.service', 'komorebi.service')
+         if (backup / name).exists()]
+if 'komorebi.service' in units:
+    paths.append('.local/state/noctalia/settings.toml')
+for rel in paths:
+    target = home / rel
+    if (not target.is_relative_to(home) or target.resolve() != target
+            or target.is_symlink() or (target.exists() and not target.is_file())):
+        sys.exit(f'Unsafe target, review before restoring: {target}')
+if (home / '.config/noctalia/zz-komorebi-idle.toml').is_symlink():
+    sys.exit('Dismiss the idle screen before rollback.')
+for name in units:
+    subprocess.run(['systemctl', '--user', 'disable', '--now', name], check=True)
+
+for rel in reversed(paths):
+    target, saved = home / rel, backup / 'before' / rel
+    displaced = backup / 'removed' / rel
+    if target.exists() and not displaced.exists():
+        displaced.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(target, displaced)
+    if saved.exists():
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(saved, target)
+for rel in plan['new_dirs']:
+    folder = home / rel
+    if folder.resolve() == folder:
+        try:
+            folder.rmdir()  # Never remove nonempty directories.
+        except OSError:
+            pass
+if units:
+    subprocess.run(['systemctl', '--user', 'daemon-reload'], check=True)
+(backup / 'restored').touch()
+print('Restored. Later versions are under', backup / 'removed')
+print('Remove the Lua import only if you added it. Reload Noctalia and Hyprland when ready.')
