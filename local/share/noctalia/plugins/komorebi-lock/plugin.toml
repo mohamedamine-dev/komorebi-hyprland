@@ -1,0 +1,36 @@
+id = "local/komorebi-lock"
+name = "Komorebi · Lock Dashboard"
+author = "local"
+version = "1.0.0"
+plugin_api = 52
+description = "A split clock, local weather, system stats and private Noctalia notification counts."
+icon = "lock"
+dependencies = ["busctl", "jq", "df"]
+
+[[desktop_widget]]
+id = "clock"
+entry = "clock.luau"
+
+[[desktop_widget]]
+id = "weather"
+entry = "weather.luau"
+
+[[desktop_widget]]
+id = "system"
+entry = "system.luau"
+
+[[desktop_widget]]
+id = "meters"
+entry = "meters.luau"
+
+[[desktop_widget]]
+id = "notifications"
+entry = "notifications.luau"
+
+[[desktop_widget]]
+id = "standby"
+entry = "standby.luau"
+
+[[desktop_widget]]
+id = "keyboard"
+entry = "keyboard.luau"

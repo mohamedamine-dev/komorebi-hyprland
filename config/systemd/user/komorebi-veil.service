@@ -1,0 +1,8 @@
+[Unit]
+Description=Komorebi · one-shot ASCII idle veil
+PartOf=graphical-session.target komorebi-idle.service
+[Service]
+Type=simple
+ExecStart=%h/.local/share/komorebi-desktop/scenery show %t/komorebi/ascii.png
+LimitCORE=0
+UMask=0077

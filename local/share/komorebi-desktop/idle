@@ -1,0 +1,59 @@
+#!/bin/bash
+# Session-only image. Keep the native lock independent of rendering success.
+set -u
+umask 077
+D="$HOME/.local/share/komorebi-desktop"
+R="${XDG_RUNTIME_DIR:?}/komorebi"
+F="$HOME/.config/noctalia/zz-komorebi-idle.toml"
+mkdir -p "$R"
+exec 8>"$R/action.lock"
+flock -w 3 8 || exit 1
+locked(){ hyprctl -j locked | jq -e '.locked==true' >/dev/null; }
+restore(){
+ systemctl --user --no-block stop komorebi-veil.service 2>/dev/null || :
+ if [ -L "$F" ]; then
+   rm -f "$F"
+   timeout 2 noctalia msg config-reload >/dev/null || :
+ fi
+ rm -f "$R"/{idle,lock-event,ascii.png,new.png,cover.toml}
+}
+case "$1" in
+ reset|wake) restore ;;
+ start)
+  locked && exit 0
+  [ ! -f "$R/idle" ] || exit 0
+  # Only the ASCII image lives in the private runtime directory.
+  if timeout 2 grim -s 0.15625 -t ppm - | "$D/scenery" ascii "$R/new.png" && ! locked; then
+    mv "$R/new.png" "$R/ascii.png"
+    touch "$R/idle"
+    systemctl --user start komorebi-veil.service || restore
+  fi ;;
+ lock)
+  locked && exit 0
+  if [ -s "$R/ascii.png" ] && [ -f "$R/idle" ]; then
+   {
+    printf '[lockscreen]\nwallpaper = "%s/ascii.png"\ntint_intensity = 0.0\ntransition_duration = 90.0\n' "$R"
+    for id in weather system standby media_player clock meters notifications keyboard; do
+     printf '\n[lockscreen_widgets.widget.dashboard-%s]\nenabled = false\n' "$id"
+    done
+    # Keep a functional, visible password input even if the wake hook fails.
+    printf '\n[lockscreen_widgets.widget.lockscreen-login-box]\ncy = 808.0\n[lockscreen_widgets.widget.lockscreen-login-box.settings]\nbackground_opacity = 0.60\ninput_opacity = 0.65\n'
+   } > "$R/cover.toml"
+   ln -sfn "$R/cover.toml" "$F"
+   timeout 1 noctalia msg config-reload >/dev/null || :
+  fi
+  timeout 2 noctalia msg session lock || loginctl lock-session
+  for n in {1..12}; do
+   if locked; then systemctl --user --no-block stop komorebi-veil.service; exit 0; fi
+   sleep .07
+  done
+  loginctl lock-session
+  sleep .25
+  if ! locked; then
+    restore
+    echo "Unable to confirm session lock" >&2
+    notify-send -u critical 'Lock failed' 'Noctalia did not confirm session lock.' || :
+    exit 1
+  fi ;;
+ *) exit 2 ;;
+esac

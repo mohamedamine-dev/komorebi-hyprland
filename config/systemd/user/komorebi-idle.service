@@ -1,0 +1,18 @@
+[Unit]
+Description=Komorebi · 3-minute ASCII and 5-minute Noctalia lock
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+ConditionEnvironment=HYPRLAND_INSTANCE_SIGNATURE
+[Service]
+Type=simple
+ExecStartPre=%h/.local/share/komorebi-desktop/idle reset
+ExecStart=/usr/bin/hypridle -c %h/.config/komorebi/hypridle.conf
+ExecStopPost=%h/.local/share/komorebi-desktop/idle reset
+RuntimeDirectory=komorebi
+RuntimeDirectoryMode=0700
+Restart=on-failure
+RestartSec=3s
+LimitCORE=0
+UMask=0077
+[Install]
+WantedBy=graphical-session.target
