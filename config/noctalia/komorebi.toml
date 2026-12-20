@@ -1,0 +1,316 @@
+# Komorebi • Noctalia 5.8
+[theme]
+source = "custom"
+custom_palette = "Komorebi"
+
+[bar.default]
+start = ["launcher", "wallpaper", "workspaces", "group:g1"]
+center = ["media", "clock"]
+end = ["tray", "notifications", "network", "bluetooth", "volume", "brightness", "battery", "control-center", "session"]
+thickness = 30
+margin_edge = 0
+margin_ends = 57
+background_opacity = 0.73
+compositor_blur = true
+border_width = 0.5
+border = "outline_variant"
+padding = 10
+widget_spacing = 5
+font_scale = 0.95
+shadow = false
+concave_edge_corners = false
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 9
+radius_bottom_right = 9
+capsule = true
+capsule_fill = "primary"
+capsule_opacity = 0.085
+capsule_radius = 11
+capsule_thickness = 0.76
+
+[widget.clock]
+tooltip_format = "{:%A, %d %B · %I:%M %p}"
+vertical_format = "{:%I:%M %p}"
+color = "secondary"
+format = "{:%I:%M %p  ·  %a %d %b}"
+
+[widget.workspaces]
+capsule = false
+pill_scale = 0.82
+active_pill_size = 2.2
+
+[widget.media]
+title_scroll = "on_hover"
+hide_when_no_media = true
+
+[widget.launcher]
+color = "primary"
+
+[shell]
+time_format = "{:%I:%M %p}"
+
+[shell.panel]
+launcher_placement = "floating"
+launcher_position = "center"
+
+[shell.launcher]
+width = 672
+
+[notification]
+background_opacity = 0.94
+border = true
+border_color = "outline_variant"
+border_width = 1.0
+width = 346
+offset_x = 18
+offset_y = 12
+
+[dock]
+enabled = true
+position = "bottom"
+smart_auto_hide = true
+auto_hide = false
+reserve_space = false
+margin_edge = 14
+icon_size = 35
+cross_axis_padding = 7
+main_axis_padding = 15
+item_spacing = 8
+radius = 26
+radius_top_left = 26
+radius_top_right = 26
+radius_bottom_left = 26
+radius_bottom_right = 26
+concave_edge_corners = false
+border = "outline_variant"
+border_width = 0.8
+background_opacity = 0.84
+compositor_blur = true
+shadow = true
+magnification = false
+inactive_scale = 0.93
+show_running = true
+show_instance_count = false
+show_dots = true
+pinned = ["firefox", "org.kde.dolphin", "kitty", "org.gnome.TextEditor", "chatgpt", "com.anthropic.Claude", "org.gnome.Calculator"]
+
+[wallpaper]
+transition = ["fade"]
+transition_duration = 360.0
+
+[plugins]
+enabled = ["local/komorebi-lock"]
+
+[lockscreen]
+# The light command resolves this to the matching local lock PNG.
+wallpaper = ""
+tint_color = "surface"
+tint_intensity = 0.27
+blur_intensity = 0.0
+blurred_desktop = false
+transition = ["fade"]
+transition_duration = 240.0
+
+[lockscreen_widgets]
+enabled = true
+schema_version = 2
+widget_order = ["dashboard-weather", "dashboard-system", "dashboard-standby", "dashboard-media_player", "dashboard-clock", "dashboard-meters", "dashboard-notifications", "lockscreen-login-box", "dashboard-keyboard"]
+
+[lockscreen_widgets.widget.dashboard-weather]
+box_height = 237
+box_width = 408
+cx = 249
+cy = 163
+type = "local/komorebi-lock:weather"
+output = "__OUTPUT__"
+placement_width = 1536.0
+placement_height = 864.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.dashboard-weather.settings]
+background = true
+background_color = "surface"
+background_opacity = 0.91
+background_padding = 0
+background_radius = 23.0
+
+[lockscreen_widgets.widget.dashboard-system]
+box_height = 294
+box_width = 408
+cx = 249
+cy = 448
+type = "local/komorebi-lock:system"
+output = "__OUTPUT__"
+placement_width = 1536.0
+placement_height = 864.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.dashboard-system.settings]
+background = true
+background_color = "surface"
+background_opacity = 0.91
+background_padding = 0
+background_radius = 23.0
+
+[lockscreen_widgets.widget.dashboard-standby]
+box_height = 205
+box_width = 408
+cx = 249
+cy = 717
+type = "local/komorebi-lock:standby"
+output = "__OUTPUT__"
+placement_width = 1536.0
+placement_height = 864.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.dashboard-standby.settings]
+background = true
+background_color = "surface"
+background_opacity = 0.91
+background_padding = 0
+background_radius = 23.0
+
+[lockscreen_widgets.widget.dashboard-media_player]
+box_height = 205
+box_width = 408
+cx = 249
+cy = 717
+type = "media_player"
+output = "__OUTPUT__"
+placement_width = 1536.0
+placement_height = 864.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.dashboard-media_player.settings]
+album_art_background = true
+album_art_blur = 0
+background = true
+background_color = "surface"
+background_opacity = 0.91
+background_padding = 32
+background_radius = 23.0
+font_family = "Noto Sans Mono"
+hide_when_no_media = true
+layout = "horizontal"
+shadow = true
+
+[lockscreen_widgets.widget.dashboard-clock]
+box_height = 237
+box_width = 376
+cx = 768
+cy = 160
+type = "local/komorebi-lock:clock"
+output = "__OUTPUT__"
+placement_width = 1536.0
+placement_height = 864.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.dashboard-clock.settings]
+background = false
+background_color = "surface"
+background_opacity = 0.0
+background_padding = 0
+background_radius = 32.0
+
+[lockscreen_widgets.widget.dashboard-meters]
+box_height = 171
+box_width = 408
+cx = 1287
+cy = 130
+type = "local/komorebi-lock:meters"
+output = "__OUTPUT__"
+placement_width = 1536.0
+placement_height = 864.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.dashboard-meters.settings]
+background = true
+background_color = "surface"
+background_opacity = 0.91
+background_padding = 0
+background_radius = 23.0
+
+[lockscreen_widgets.widget.dashboard-notifications]
+box_height = 584
+box_width = 408
+cx = 1287
+cy = 527
+type = "local/komorebi-lock:notifications"
+output = "__OUTPUT__"
+placement_width = 1536.0
+placement_height = 864.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.dashboard-notifications.settings]
+background = true
+background_color = "surface"
+background_opacity = 0.91
+background_padding = 0
+background_radius = 23.0
+
+[lockscreen_widgets.widget.lockscreen-login-box]
+box_height = 62
+box_width = 398
+cx = 768
+cy = 718
+type = "login_box"
+output = "__OUTPUT__"
+placement_width = 1536.0
+placement_height = 864.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.lockscreen-login-box.settings]
+background_color = "surface_container"
+background_opacity = 0.96
+background_radius = 28.0
+center_password_text = false
+input_opacity = 1.0
+input_radius = 21.0
+layout = "compact"
+show_caps_lock = true
+show_keyboard_layout = true
+show_login_button = true
+show_media = false
+show_media_controls = true
+show_password_reveal = true
+show_session_buttons = false
+show_unlock_hint = false
+show_weather = false
+
+[lockscreen_widgets.widget.dashboard-keyboard]
+box_width = 80
+box_height = 32
+cx = 768
+cy = 662
+type = "local/komorebi-lock:keyboard"
+output = "__OUTPUT__"
+placement_width = 1536.0
+placement_height = 864.0
+rotation = 0.0
+
+[lockscreen_widgets.widget.dashboard-keyboard.settings]
+background = false
+
+# Supply the three bar indicators referenced by group:g1 on a fresh shell.
+[[bar.default.capsule_group]]
+id = "g1"
+members = ["temp", "sysmon_2", "sysmon_3"]
+fill = "on_secondary"
+border = ""
+opacity = 1.0
+padding = 6.0
+
+[widget.temp]
+show_value = false
+
+[widget.sysmon_2]
+type = "sysmon"
+stat = "gpu_temp"
+glyph = "gpu-usage"
+show_value = false
+
+[widget.sysmon_3]
+type = "sysmon"
+stat = "ram_used"
+glyph = "cpu-2"

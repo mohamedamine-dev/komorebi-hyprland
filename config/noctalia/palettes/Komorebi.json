@@ -1,0 +1,83 @@
+{
+  "version": 2,
+  "dark": {
+    "primary": "#ff9794",
+    "on_primary": "#3c1324",
+    "secondary": "#ffd19a",
+    "on_secondary": "#41283a",
+    "tertiary": "#cbb2ec",
+    "on_tertiary": "#2e1d3d",
+    "error": "#ff808e",
+    "on_error": "#420e24",
+    "surface": "#1c1729",
+    "on_surface": "#fff1e9",
+    "surface_container": "#302339",
+    "on_surface_variant": "#dcc1c7",
+    "outline_variant": "#805869",
+    "shadow": "#0d0b19",
+    "hover": "#ffb5a0",
+    "on_hover": "#351c2e",
+    "terminal": {
+      "normal": {
+        "black": "#292036",
+        "red": "#fc767f",
+        "green": "#bcd7ac",
+        "yellow": "#ffc891",
+        "blue": "#9fb7e5",
+        "magenta": "#e6a7d8",
+        "cyan": "#9ed5d1",
+        "white": "#eadade"
+      },
+      "bright": {
+        "black": "#795b72",
+        "red": "#ff9295",
+        "green": "#d3e9c4",
+        "yellow": "#ffdeaf",
+        "blue": "#b5cdff",
+        "magenta": "#f2c0eb",
+        "cyan": "#bce5df",
+        "white": "#fff2e8"
+      }
+    }
+  },
+  "light": {
+    "primary": "#ff9794",
+    "on_primary": "#3c1324",
+    "secondary": "#ffd19a",
+    "on_secondary": "#41283a",
+    "tertiary": "#cbb2ec",
+    "on_tertiary": "#2e1d3d",
+    "error": "#ff808e",
+    "on_error": "#420e24",
+    "surface": "#1c1729",
+    "on_surface": "#fff1e9",
+    "surface_container": "#302339",
+    "on_surface_variant": "#dcc1c7",
+    "outline_variant": "#805869",
+    "shadow": "#0d0b19",
+    "hover": "#ffb5a0",
+    "on_hover": "#351c2e",
+    "terminal": {
+      "normal": {
+        "black": "#292036",
+        "red": "#fc767f",
+        "green": "#bcd7ac",
+        "yellow": "#ffc891",
+        "blue": "#9fb7e5",
+        "magenta": "#e6a7d8",
+        "cyan": "#9ed5d1",
+        "white": "#eadade"
+      },
+      "bright": {
+        "black": "#795b72",
+        "red": "#ff9295",
+        "green": "#d3e9c4",
+        "yellow": "#ffdeaf",
+        "blue": "#b5cdff",
+        "magenta": "#f2c0eb",
+        "cyan": "#bce5df",
+        "white": "#fff2e8"
+      }
+    }
+  }
+}

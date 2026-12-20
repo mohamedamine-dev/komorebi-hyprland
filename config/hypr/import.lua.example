@@ -1,0 +1,2 @@
+-- Add once at the end of your existing hyprland.lua
+require("config.komorebi")

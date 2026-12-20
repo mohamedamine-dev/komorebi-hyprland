@@ -1,0 +1,43 @@
+# Local settings and private runtime data
+komorebi-location.toml
+zz-komorebi-idle.toml
+settings.toml
+.env*
+*.key
+*.pem
+*.log
+*.bak
+*~
+.cache/
+.local/
+.config/
+backups/
+__pycache__/
+*.py[cod]
+
+# Original and generated artwork stays local
+*.jpg
+*.jpeg
+*.webp
+*.png
+!assets/screenshots/dawn.png
+!assets/screenshots/day.png
+!assets/screenshots/sunset.png
+!assets/screenshots/night.png
+!assets/screenshots/lock-screen.png
+!assets/screenshots/ascii-idle.png
+!assets/screenshots/leaves-burst.png
+lighting/
+canopy.bin
+weather.json
+
+# Local build output
+*.o
+*.new
+**/source/*.h
+**/source/*.c
+scenery
+render
+hypridle
+core
+core.*
