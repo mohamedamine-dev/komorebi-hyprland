@@ -1,0 +1,15 @@
+# Keep these two comment prefixes. Komorebi reads them for status and offline fallback.
+# city = "Tokyo, Japan"
+# timezone = "Asia/Tokyo"
+
+[location]
+# Replace both coordinates. Leave address empty so geocoding cannot override them.
+auto_locate = false
+address = ""
+latitude = 35.6762
+longitude = 139.6503
+
+[weather]
+enabled = true
+unit = "metric"
+refresh_minutes = 30

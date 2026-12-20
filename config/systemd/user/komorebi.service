@@ -1,0 +1,19 @@
+[Unit]
+Description=Komorebi · desktop weather and leaves
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+ConditionEnvironment=HYPRLAND_INSTANCE_SIGNATURE
+
+[Service]
+Type=simple
+ExecStart=%h/.local/share/komorebi-desktop/scenery
+Restart=on-failure
+RestartSec=3s
+RuntimeDirectory=komorebi
+RuntimeDirectoryMode=0700
+LimitCORE=0
+Nice=8
+UMask=0077
+
+[Install]
+WantedBy=graphical-session.target

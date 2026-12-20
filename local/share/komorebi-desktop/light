@@ -1,0 +1,97 @@
+#!/usr/bin/python -B
+"""One-shot solar scene selection. Komorebi wakes this at phase boundaries and forecast updates."""
+import sys, os, time, datetime as dt, json, re, fcntl, subprocess, tomllib
+from pathlib import Path
+from zoneinfo import ZoneInfo
+os.umask(0o077)
+home=Path.home()
+root=home/'.local/share/komorebi-desktop/lighting'
+runtime=Path(os.environ['XDG_RUNTIME_DIR'])/'komorebi'
+runtime.mkdir(exist_ok=True)
+config=home/'.config/noctalia/komorebi.toml'
+override=runtime/'override'
+scenes=('day','dawn','sunset','night')
+cmd=sys.argv[1] if len(sys.argv)>1 else 'status'
+if cmd not in (*scenes,'status','auto','--sync','--test'):
+    sys.exit('Usage: light [day|dawn|sunset|night|auto|status]')
+def atomic(path,text):
+    temp=path.with_name('.'+path.name+'.new')
+    temp.write_text(text)
+    temp.replace(path)
+def run(*args):
+    return subprocess.check_output(['noctalia','msg',*args],text=True,timeout=5).strip()
+def schedule(t,rise,setting):
+    # Thirty minutes before sunrise to 45 after, and 60 before sunset to 30 after.
+    events=[(rise-1800,'dawn'),(rise+2700,'day'),(setting-3600,'sunset'),(setting+1800,'night')]
+    phase='night'
+    for edge,reason in events:
+        if edge>t: return phase,edge
+        phase=reason
+    return phase,None
+def location():
+    text = config.with_name("komorebi-location.toml").read_text()
+    # Noctalia uses coordinates and its own timezone=auto forecast request.
+    meta = tomllib.loads("\n".join(re.findall(r'^# ((?:city|timezone) = .+)$', text, re.M)))
+    return {**tomllib.loads(text)['location'], **meta}
+
+place = location()
+def solar():
+    try:
+        data=json.loads((home/'.cache/noctalia/weather.json').read_text())['snapshot']
+        if not data.get('valid') or any(abs(data[k]-place[k]) > .01 for k in ('latitude','longitude')):
+            raise ValueError('Waiting for the new location')
+        tz=ZoneInfo(data['timezone'])
+        days=[d for d in data['forecast_days'] if d.get('sunrise_iso') and d.get('sunset_iso')]
+    except (OSError,ValueError,KeyError,TypeError):
+        tz=ZoneInfo(place.get('timezone', 'UTC'))
+        days=[]
+    now=dt.datetime.now(tz)
+    today=now.date().isoformat()
+    day=next((d for d in days if d.get('date_iso')==today),None)
+    if day is None:
+        last=days[-1] if days else {}
+        day={k:today+'T'+last.get(k,'T'+v).split('T')[-1] for k,v in [('sunrise_iso','07:00'),('sunset_iso','18:00')]}
+        source='offline estimate'
+    else: source='Open-Meteo'
+    rise,setting=[dt.datetime.fromisoformat(day[key]).replace(tzinfo=tz) for key in ('sunrise_iso','sunset_iso')]
+    a,b=rise.timestamp(),setting.timestamp()
+    phase,edge=schedule(now.timestamp(),a,b)
+    if edge is None: edge=(now+dt.timedelta(days=1)).replace(hour=0,minute=0,second=2,microsecond=0).timestamp()
+    if cmd=='--test':
+        for t,want in ((a-1801,'night'),(a-1800,'dawn'),(a,'dawn'),(a+2700,'day'),(b-3600,'sunset'),(b,'sunset'),(b+1800,'night')):
+            assert schedule(t,a,b)[0]==want
+        print('All boundaries passed')
+    return phase,int(edge),f'{place.get("city", "")} | {now:%I:%M %p} {tz} | {source} | sunrise {rise:%I:%M %p} | sunset {setting:%I:%M %p}'
+with (runtime/'lighting.lock').open('w') as guard:
+    fcntl.flock(guard,fcntl.LOCK_EX)
+    phase,edge,info=solar()
+    if cmd=='--test':
+        print(phase,info)
+        sys.exit()
+    if cmd in scenes: atomic(override,f'{cmd} {int(time.time())+300}\n')
+    elif cmd=='auto': override.unlink(missing_ok=True)
+    kind='auto'
+    if override.exists():
+        name,until=override.read_text().split()
+        if name in scenes and int(until)>time.time():
+            phase,edge,kind=name,int(until),'preview'
+        else: override.unlink(missing_ok=True)
+    if cmd=='status':
+        current=(runtime/'phase').read_text().split()[0] if (runtime/'phase').exists() else 'pending'
+        print(f'{current} ({kind}) | {info}')
+        sys.exit()
+    # Keep the native lock and existing ASCII override in charge of authentication.
+    bg=root/(phase+'.png')
+    lock=root/('lock-'+phase+'.png')
+    assert bg.is_file() and lock.is_file()
+    old=config.read_text()
+    saved=tomllib.loads(old)['lockscreen']['wallpaper']
+    if saved!=str(lock):
+        new=old.replace('wallpaper = '+json.dumps(saved),'wallpaper = '+json.dumps(str(lock)),1)
+        assert tomllib.loads(new)['lockscreen']['wallpaper']==str(lock)
+        atomic(config,new)
+        run('config-reload')
+    if run('wallpaper-get')!=str(bg):
+        run('wallpaper-set',str(bg))
+    atomic(runtime/'phase',f'{phase} {edge}\n')
+    if cmd!='--sync': print(f'{phase} ({kind}) | {info}')
