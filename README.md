@@ -72,7 +72,7 @@ Tested on CachyOS with Lua Hyprland 0.57.2 and Noctalia 5.8.0 (native TOML, plug
 | GCC with C++20, pkgconf, Wayland protocols, Cairo, GLib, json-c, libpulse | Build and run the overlay with PulseAudio or PipeWire’s Pulse server |
 | Bash, coreutils, util-linux, Python 3.11+ and tzdata | Helpers, locking, TOML parsing and timezone calculations |
 | FFmpeg, Noto Sans and Noto Sans Mono | Offline image preparation, labels and ASCII |
-| hypridle, grim, jq, libnotify | Idle events, one-shot capture, data queries and failure alerts |
+| hypridle 0.1.8 or later, grim, jq, libnotify, grep, findutils | Idle events, one-shot capture, data queries and failure alerts |
 | Power Profiles D-Bus service | Enables live effects outside Power Saver. Check with `powerprofilesctl get`. |
 | [Open-Meteo](https://open-meteo.com/en/pricing) | Noctalia fetches weather and solar times. Free for noncommercial use without an API key. |
 
@@ -116,7 +116,7 @@ Start with a working Lua configuration and Noctalia’s native lock. On an up-to
 
 ```bash
 sudo pacman -S --needed base-devel wayland wayland-protocols cairo glib2 json-c \
-  libpulse python tzdata ffmpeg hypridle grim jq libnotify util-linux noto-fonts
+  libpulse python tzdata ffmpeg hypridle grim jq libnotify util-linux noto-fonts grep findutils
 ```
 
 If you have no power profile provider, the reference laptop uses `power-profiles-daemon`. For an existing idle daemon, merge the listeners or select a single owner before enabling the idle unit. Keep your current lock key and suspend protection.
@@ -228,12 +228,18 @@ hyprctl configerrors
 
 Expect empty config errors. Check an empty workspace, click a tree and compare `~/.config/komorebi/light status` with the forecast. If the dashboard is missing, confirm that `local/komorebi-lock` is enabled and that saved Noctalia settings do not override the theme. The lighting helper updates only the installed fragment’s lock wallpaper path and Noctalia’s wallpaper selection.
 
-**Test your existing lock and unlock before enabling idle.** Save work first. These timers ignore idle inhibitors, including video playback. The three-minute snapshot can reveal the shapes and colors of private content. A small password field stays available during the five-minute handoff. Only the native session lock authenticates you.
+**Test your existing lock and unlock before enabling idle.** Save work first. The three-minute snapshot can reveal the shapes and colors of private content. A small password field stays available during the five-minute handoff. Only the native session lock authenticates you.
 
 ```bash
 systemctl --user enable --now komorebi-idle.service
 systemctl --user is-active komorebi.service komorebi-idle.service
 ```
+
+**Watching a video.** Both the 180-second snapshot and 300-second lock respect Wayland and logind idle inhibitors. hypridle also handles D-Bus screensaver requests when it owns `org.freedesktop.ScreenSaver`. Noctalia can already own that name. In that case hypridle logs a registration conflict and cannot see requests sent only to Noctalia.
+
+As a fallback, both listeners check D-Bus media status (MPRIS) at their deadlines. Firefox, Chromium, Chrome, Brave, mpv and VLC can defer both actions while reporting `Playing`, including audio-only playback. While deferred, hypridle checks again about every 15 seconds. If playback stops after five minutes without input, the next check can lock immediately. Players without an inhibitor or MPRIS status cannot defer the timers.
+
+**Prefer strict locking?** In `~/.config/komorebi/hypridle.conf`, set `ignore_inhibit = true` and remove `condition_cmd` and `condition_retry` from both listeners. Run `systemctl --user restart komorebi-idle.service`. Manual locking and lock-before-suspend stay independent.
 
 The idle helper starts `komorebi-veil.service` on demand. Confirm that moving the pointer after three minutes restores your desktop. In a second test, wait five uninterrupted minutes. Movement should reveal the password prompt. A failed snapshot must still leave the native lock usable. Check failures with `journalctl --user -u komorebi -u komorebi-idle -b`.
 
@@ -293,7 +299,7 @@ Select your previous wallpaper in Noctalia if needed. Re-enable any idle service
 
 ## Test the installer in isolation
 
-With the build dependencies and Bubblewrap installed, run [`./tests/install.sh`](tests/install.sh). It uses an offline temporary home, a read-only checkout and a stand-in for hypridle. It checks dry run, cancellation, input validation, rendering and rollback without connecting to the desktop session.
+With the build dependencies and Bubblewrap installed, run [`./tests/install.sh`](tests/install.sh). It uses an offline temporary home, a read-only checkout and a stand-in for hypridle. It checks the hypridle version, playback condition, dry run, cancellation, input validation, rendering and rollback without connecting to the desktop session.
 
 ## Credits and license
 

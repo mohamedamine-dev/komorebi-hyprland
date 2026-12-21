@@ -293,7 +293,7 @@ def offer_services(backup, idle_conflict):
             if idle_conflict or processes():
                 print('Resolve conflicting idle actions before enabling Komorebi idle.')
                 continue
-            print('Idle ignores inhibitors. At 180s it captures the screen once. At 300s it locks.')
+            print('Idle captures once at 180s and locks at 300s. Inhibitors and media playback can defer both.')
             print('The veil is a static helper. Only idle may start it when a snapshot exists.')
             if not confirm('Have you tested native unlock and do you allow komorebi-veil.service on demand?'):
                 continue

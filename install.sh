@@ -56,11 +56,18 @@ if [[ $assets == false ]]; then
     need Hyprland hyprland
     need hyprctl hyprland
     need noctalia noctalia
-    need hypridle hypridle
-    [[ -x /usr/bin/hypridle ]] || missing[hypridle]=1
+    # The user unit uses this exact binary. Older releases lack condition_retry.
+    idle_version=$(/usr/bin/hypridle --version 2>/dev/null || :)
+    if [[ ! $idle_version =~ ^hypridle[[:space:]]+v?([0-9]+[.][0-9]+[.][0-9]+) ]] ||
+       (( $(vercmp "${BASH_REMATCH[1]}" 0.1.8) < 0 )); then
+        echo 'Komorebi needs hypridle 0.1.8 or newer for playback-aware idle timers.'
+        missing[hypridle]=1
+    fi
     need grim grim
     need jq jq
     need busctl systemd
+    need grep grep
+    need xargs findutils
     need loginctl systemd
     need notify-send libnotify
     need flock util-linux
